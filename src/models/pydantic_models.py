@@ -16,7 +16,7 @@ class FilterParams(BaseModel):
 class VectorParams(BaseModel):
     prompt: str
     category: str = 'any'
-    limit: int    = 100
+    limit: int    = 5
     offset: int   = 0
     orderby: Literal['price', 'rate'] = 'price'
     sort: Literal['asc', 'desc'] = 'asc'

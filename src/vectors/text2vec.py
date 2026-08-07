@@ -1,7 +1,6 @@
 from sentence_transformers import SentenceTransformer
 from concurrent.futures import ThreadPoolExecutor
 from src.utils.consts import MAX_PROC
-import numpy
 import asyncio
 
 executor = ThreadPoolExecutor(max_workers=MAX_PROC)

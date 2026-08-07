@@ -1,7 +1,8 @@
 from src.storage.alchemy import Places, Vectors, Session
 from src.vectors.text2vec import calc_vec
-from src.models.pydantic_models import PlaceParams, FilterParams
-from sqlalchemy import select, text, insert, or_, and_
+from src.models.pydantic_models import PlaceParams, FilterParams, VectorParams
+from sqlalchemy import select, text, insert, and_, func, cast
+from pgvector.sqlalchemy import Vector
 
 async def insert_params(place: PlaceParams):
     vec = await calc_vec(place.description)    
@@ -16,7 +17,6 @@ async def insert_params(place: PlaceParams):
         
 async def params_selecting(filter: FilterParams):
     async with Session() as session:
-
         if filter.category == 'any':
             query = select(Places).where(
                 and_(
@@ -38,6 +38,33 @@ async def params_selecting(filter: FilterParams):
             )
         result = await session.execute(
             query.offset(filter.offset).limit(filter.limit)
+        )
+        return result.mappings().all()
+
+async def vec_search(filter: VectorParams):
+    async with Session() as session:
+        ndvec = await calc_vec(filter.prompt)
+        vec = cast(ndvec.tolist(), Vector)
+        if filter.category == 'any':
+            query = select(
+                Places, func.cosine_distance(Vectors.vector, vec)
+                           ) \
+                            .join(Vectors, Vectors.uid == Places.uid) \
+                            .order_by(func.cosine_distance(Vectors.vector, vec)) \
+                            .offset(filter.offset) \
+                            .limit(filter.limit) \
+
+        else:
+            query = select(
+                Places, func.cosine_distance(Vectors.vector, vec)
+                           ) \
+                            .join(Vectors, Vectors.uid == Places.uid) \
+                            .order_by(func.cosine_distance(Vectors.vector, vec)) \
+                            .where(Places.category == filter.category) \
+                            .offset(filter.offset) \
+                            .limit(filter.limit)
+        result = await session.execute(
+            query
         )
         return result.mappings().all()
 

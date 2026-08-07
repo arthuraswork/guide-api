@@ -2,13 +2,13 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from src.models.pydantic_models import FilterParams, VectorParams, PlaceParams
 from src.storage.tools import ping
-from src.storage.tools import insert_params, params_selecting
+from src.storage.tools import insert_params, params_selecting, vec_search
 router = APIRouter()
 
 @router.get('/filter')
 async def filter_func(params = Depends(FilterParams)): 
     rows = await params_selecting(params)
-    []
+    return rows
 
 @router.get('/info')
 async def filter_func(title: str = Query()): 
@@ -22,8 +22,9 @@ async def ping_func():
     return Response(status_code=400)
 
 @router.get('/semantic')
-async def semantic_func(params: VectorParams): 
-    ...
+async def semantic_func(params = Depends(VectorParams)): 
+    rows = await vec_search(params)
+    return rows
 
 @router.get('/stat')
 async def stat_func(params):
@@ -31,7 +32,7 @@ async def stat_func(params):
 
 @router.post('/add/')
 async def adding_func(params: PlaceParams):
-    print(params.model_dump())
     await insert_params(params)
+    return Response({'message':f'{params.title}inserted'})
 
 
