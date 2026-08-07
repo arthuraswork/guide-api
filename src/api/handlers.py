@@ -13,6 +13,7 @@ async def filter_func(params = Depends(FilterParams)):
 async def filter_func(title: str = Query()): 
     row = await select_info(title) 
     return row
+
 @router.get('/ping')
 async def ping_func():
     response = await ping()

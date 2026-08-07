@@ -77,4 +77,4 @@ async def select_info(title: str):
     async with Session() as session:
         query = select(Places).where(Places.title == title)
         result = await session.execute(query)  
-        return result.mappings().all()[0]
+        return result.mappings().one_or_none()
