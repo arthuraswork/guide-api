@@ -72,3 +72,9 @@ async def ping():
     async with Session() as session:
         result = await session.execute(text('SELECT 1 = 1'))
         return result.first()[0]
+    
+async def select_info(title: str):
+    async with Session() as session:
+        query = select(Places).where(Places.title == title)
+        result = await session.execute(query)  
+        return result.mappings().all()[0]

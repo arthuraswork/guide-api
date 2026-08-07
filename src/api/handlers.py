@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import Response
+from fastapi.responses import Response, JSONResponse
 from src.models.pydantic_models import FilterParams, VectorParams, PlaceParams
-from src.storage.tools import ping
-from src.storage.tools import insert_params, params_selecting, vec_search
+from src.storage.tools import insert_params, params_selecting, vec_search, ping, select_info
 router = APIRouter()
 
 @router.get('/filter')
@@ -12,8 +11,8 @@ async def filter_func(params = Depends(FilterParams)):
 
 @router.get('/info')
 async def filter_func(title: str = Query()): 
-    ...
-
+    row = await select_info(title) 
+    return row
 @router.get('/ping')
 async def ping_func():
     response = await ping()
@@ -33,6 +32,6 @@ async def stat_func(params):
 @router.post('/add/')
 async def adding_func(params: PlaceParams):
     await insert_params(params)
-    return Response({'message':f'{params.title}inserted'})
+    return JSONResponse({'message':f'{params.title}inserted'})
 
 
