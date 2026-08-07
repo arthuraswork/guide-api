@@ -1,0 +1,4 @@
+VECTOR_LEN = 384
+AUTHKEY    = "AUTH"
+MAX_PROC   = 4
+UNSAFE     = {'POST', 'DELETE', 'PUT', 'PATCH'}
