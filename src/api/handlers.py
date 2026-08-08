@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
 from fastapi.responses import Response, JSONResponse
 from src.models.pydantic_models import FilterParams, VectorParams, PlaceParams
 from src.storage.tools import (
@@ -15,6 +15,8 @@ async def filter_func(params = Depends(FilterParams)):
 @router.get('/info')
 async def filter_func(title: str = Query()): 
     row = await select_info(title) 
+    if not row:
+        raise HTTPException(404, "Place not found")
     return row
 
 @router.get('/ping')
@@ -22,7 +24,7 @@ async def ping_func():
     response = await ping()
     if response == True:
         return Response('pong')
-    return Response(status_code=400)
+    raise HTTPException('API in not available',status_code=400)
 
 @router.get('/semantic')
 async def semantic_func(params = Depends(VectorParams)): 
