@@ -255,8 +255,8 @@ Returns standard FastAPI error responses.
 
 ## Environment Variables
 Create a `.env` file with:
-```
-AUTHKEY=postgresql+asyncpg://user:password@localhost/dbname
+```env
+AUTHKEY=postgresql+asyncpg://user:password@localhost:your-db-name
 TOKENS=token1,token2
 ```
 
@@ -283,24 +283,154 @@ TOKENS=token1,token2
 
 ## Setup Instructions
 
-1. Install dependencies:
+### 1. Install `uv` (if not already installed)
 ```bash
-pip install fastapi uvicorn sqlalchemy asyncpg pgvector sentence-transformers python-dotenv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# or
+pip install uv
 ```
 
-2. Create `.env` file with required variables
-
-3. Initialize database:
+### 2. Initialize project with `uv`
 ```bash
-# The database will be automatically created on startup
-uvicorn src.main:app --reload
+# Create new project
+uv init
+
+# Or clone existing project and sync dependencies
+uv sync
 ```
 
-4. Run the server:
+### 3. Install dependencies
 ```bash
-uvicorn src.main:app --host 0.0.0.0 --port 8000
+# Install all dependencies from pyproject.toml
+uv sync
+
+# Or install specific packages
+uv add fastapi uvicorn sqlalchemy asyncpg pgvector sentence-transformers python-dotenv
 ```
 
-5. Access API documentation:
+### 4. Create `.env` file with required variables
+```bash
+cp .env.example .env
+# Edit .env with your database credentials
+```
+
+### 5. Initialize database
+```bash
+# Database will be automatically created on first startup
+uv run uvicorn src.main:app --reload
+```
+
+### 6. Run the server
+
+**Development mode with auto-reload:**
+```bash
+uv run uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+**Production mode:**
+```bash
+uv run uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 4
+```
+
+### 7. Access API documentation
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
+
+## Example `pyproject.toml` with `uv`
+
+```toml
+[project]
+name = "guide-api"
+version = "0.1.0"
+description = "REST API for tourist guide with semantic search"
+authors = [{name = "Your Name", email = "your.email@example.com"}]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "sqlalchemy>=2.0.30",
+    "asyncpg>=0.29.0",
+    "pgvector>=0.2.0",
+    "sentence-transformers>=2.7.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "httpx>=0.27.0",
+]
+```
+
+## Development Commands
+
+| Command | Description |
+|---------|-------------|
+| `uv sync` | Install all dependencies |
+| `uv add <package>` | Add a new dependency |
+| `uv remove <package>` | Remove a dependency |
+| `uv run <script>` | Run a script in the virtual environment |
+| `uv pip list` | List installed packages |
+| `uv tree` | Show dependency tree |
+| `uv lock` | Lock dependencies |
+| `uv venv` | Create a virtual environment |
+
+## Testing with `uv`
+
+```bash
+# Install dev dependencies
+uv sync --dev
+
+# Run tests
+uv run pytest tests/
+
+# Run a single test
+uv run pytest tests/test_api.py -v
+```
+
+## Troubleshooting
+
+### Common issues:
+
+**1. Database connection error:**
+```bash
+# Check if PostgreSQL is running
+pg_isready
+
+# Verify credentials in .env
+AUTHKEY=postgresql+asyncpg://user:password@localhost:5432/dbname
+```
+
+**2. Model download issues:**
+```bash
+# The model will be downloaded on first run
+# For offline usage, set:
+export HF_HUB_OFFLINE=1
+```
+
+**3. Dependency conflicts:**
+```bash
+# Update lock file
+uv lock --upgrade
+
+# Re-sync
+uv sync --reinstall
+```
+
+
+## License
+MIT
+
+## Contributing
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests: `uv run pytest`
+5. Submit a pull request
