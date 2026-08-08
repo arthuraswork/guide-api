@@ -4,7 +4,7 @@ from typing import Literal
 
 class FilterParams(BaseModel):
     category: str = 'any'
-    limit:    int = 100
+    limit:    int = 10
     offset:   int = 0
     price_ge: int = 0
     price_le: int = 1000
@@ -31,3 +31,12 @@ class PlaceParams(BaseModel):
     lat: float
     lon: float
     details: dict
+
+class ListParams(BaseModel):
+    category: str = 'any'
+    offset: int = 0
+    limit: int = 10
+
+class DeleteParams(BaseModel):
+    field: Literal['uid','title']
+    value: str

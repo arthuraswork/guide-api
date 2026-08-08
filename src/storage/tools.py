@@ -1,8 +1,10 @@
 from src.storage.alchemy import Places, Vectors, Session
 from src.vectors.text2vec import calc_vec
-from src.models.pydantic_models import PlaceParams, FilterParams, VectorParams
+from src.models.pydantic_models import PlaceParams, FilterParams, VectorParams, ListParams
+from typing import Literal
 from sqlalchemy import (
     select, text, insert, and_, func, cast,
+    delete
     )
 
 from pgvector.sqlalchemy import Vector
@@ -94,3 +96,18 @@ async def select_info(title: str):
         query = select(Places).where(Places.title == title)
         result = await session.execute(query)  
         return result.mappings().one_or_none()
+
+
+async def list_places(filter: ListParams):
+    async with Session() as session:
+        query = select(Places.title, Places.category)
+        if filter.category != 'any':
+            query = query.where(Places.category == filter.category)
+        result = await session.execute(query.offset(filter.offset).limit(filter.limit))
+        return result.mappings().all()
+
+
+async def delete_place(field: Literal['title', 'uid'], value: str):
+    async with Session() as session:
+        query = delete(Places).where(Places[field] == value)
+        await session.begin(query)

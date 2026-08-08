@@ -1,3 +1,11 @@
+from dotenv import load_dotenv
+from os import getenv, environ
+
+load_dotenv()
+if getenv("HFOFFLINE") in ("True", "1"):
+    environ["TRANSFORMERS_OFFLINE"] = "1" 
+
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -5,9 +13,8 @@ from src.api.handlers import router
 from src.storage.init import init_db
 from src.utils.consts import UNSAFE
 from src.exceptions.guide_exceptions import TokensNotFound
-from dotenv import load_dotenv
-from os import getenv
-load_dotenv()
+
+
 try:
     tokens = set(getenv('TOKENS').split(','))
 except:

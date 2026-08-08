@@ -1,10 +1,13 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
 from fastapi.responses import Response, JSONResponse
-from src.models.pydantic_models import FilterParams, VectorParams, PlaceParams
+from src.models.pydantic_models import (
+    FilterParams, VectorParams, PlaceParams, ListParams, DeleteParams
+    )
 from src.storage.tools import (
     insert_params, params_selecting,
     vec_search, ping, select_info,
-    stats_select)
+    stats_select, list_places, delete_place
+    )
 router = APIRouter()
 
 @router.get('/filter')
@@ -42,3 +45,12 @@ async def adding_func(params: PlaceParams):
     return JSONResponse({'message':f'{params.title} inserted'})
 
 
+@router.get('/list')
+async def list_func(params: ListParams = Depends(ListParams)):
+    rows = await list_places(params)
+    return rows
+
+@router.delete('/delete/')
+async def del_func(params: DeleteParams):
+    await delete_place(params.field, params.value)
+    return JSONResponse({'message':f'{params.title} inserted'})
