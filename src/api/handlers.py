@@ -1,7 +1,10 @@
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response, JSONResponse
 from src.models.pydantic_models import FilterParams, VectorParams, PlaceParams
-from src.storage.tools import insert_params, params_selecting, vec_search, ping, select_info
+from src.storage.tools import (
+    insert_params, params_selecting,
+    vec_search, ping, select_info,
+    stats_select)
 router = APIRouter()
 
 @router.get('/filter')
@@ -27,12 +30,13 @@ async def semantic_func(params = Depends(VectorParams)):
     return rows
 
 @router.get('/stat')
-async def stat_func(params):
-    ...
+async def stat_func():
+    rows = await stats_select()
+    return rows
 
 @router.post('/add/')
 async def adding_func(params: PlaceParams):
     await insert_params(params)
-    return JSONResponse({'message':f'{params.title}inserted'})
+    return JSONResponse({'message':f'{params.title} inserted'})
 
 

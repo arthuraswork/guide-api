@@ -31,4 +31,3 @@ class PlaceParams(BaseModel):
     lat: float
     lon: float
     details: dict
-

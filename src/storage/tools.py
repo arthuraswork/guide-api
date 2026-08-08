@@ -1,8 +1,24 @@
 from src.storage.alchemy import Places, Vectors, Session
 from src.vectors.text2vec import calc_vec
 from src.models.pydantic_models import PlaceParams, FilterParams, VectorParams
-from sqlalchemy import select, text, insert, and_, func, cast
+from sqlalchemy import (
+    select, text, insert, and_, func, cast,
+    )
+
 from pgvector.sqlalchemy import Vector
+
+async def stats_select():
+    async with Session() as session:
+        result = await session.execute(
+            select(
+            Places.category,
+            func.count(Places.uid), 
+            func.avg(Places.price).label('avg_price'),
+            func.min(Places.price).label('min_price'),
+            func.max(Places.price).label('max_price'),
+            func.avg(Places.rate).label('avg_rate'),
+        ).group_by(Places.category))
+        return result.mappings().all()
 
 async def insert_params(place: PlaceParams):
     vec = await calc_vec(place.description)    
