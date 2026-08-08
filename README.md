@@ -336,38 +336,6 @@ uv run uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 4
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
 
-## Example `pyproject.toml` with `uv`
-
-```toml
-[project]
-name = "guide-api"
-version = "0.1.0"
-description = "REST API for tourist guide with semantic search"
-authors = [{name = "Your Name", email = "your.email@example.com"}]
-readme = "README.md"
-requires-python = ">=3.11"
-dependencies = [
-    "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.30.0",
-    "sqlalchemy>=2.0.30",
-    "asyncpg>=0.29.0",
-    "pgvector>=0.2.0",
-    "sentence-transformers>=2.7.0",
-    "python-dotenv>=1.0.0",
-    "pydantic>=2.0.0",
-]
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.uv]
-dev-dependencies = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.0",
-    "httpx>=0.27.0",
-]
-```
 
 ## Development Commands
 
