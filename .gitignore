@@ -2,3 +2,4 @@
 .env
 __pycache__/
 insert_data.py
+delete_data.py

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
 from fastapi.responses import Response, JSONResponse
+from typing import Literal
 from src.models.pydantic_models import (
     FilterParams, VectorParams, PlaceParams, ListParams, DeleteParams
     )
@@ -51,6 +52,6 @@ async def list_func(params: ListParams = Depends(ListParams)):
     return rows
 
 @router.delete('/delete/')
-async def del_func(params: DeleteParams):
-    await delete_place(params.field, params.value)
-    return JSONResponse({'message':f'{params.title} inserted'})
+async def del_func(field: Literal['uid','title'], value: str):
+    await delete_place(field, value)
+    return JSONResponse({'message':f'{value} deleted'})

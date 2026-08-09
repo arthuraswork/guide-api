@@ -107,7 +107,9 @@ async def list_places(filter: ListParams):
         return result.mappings().all()
 
 
-async def delete_place(field: Literal['title', 'uid'], value: str):
+async def delete_place(field: str, value: str):
     async with Session() as session:
-        query = delete(Places).where(Places[field] == value)
-        await session.begin(query)
+        
+        query = delete(Places).where(getattr(Places, field) == value)
+        await session.execute(query)
+        await session.commit()

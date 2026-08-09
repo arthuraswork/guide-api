@@ -31,6 +31,6 @@ class Places(Base):
 
 class Vectors(Base):
     __tablename__ = 'vectors'
-    uid    = Column(UUID(as_uuid=True), ForeignKey('places.uid'), primary_key=True) 
+    uid    = Column(UUID(as_uuid=True), ForeignKey('places.uid', ondelete='CASCADE'), primary_key=True) 
     vector = Column(Vector(VECTOR_LEN))
 

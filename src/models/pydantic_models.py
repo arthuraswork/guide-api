@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from uuid import uuid4, UUID
 from typing import Literal
 
@@ -31,6 +31,13 @@ class PlaceParams(BaseModel):
     lat: float
     lon: float
     details: dict
+
+    @field_validator('title', 'description', mode='before')
+    @classmethod
+    def strip_str(cls, v):
+        if isinstance(v, str):
+            return v.strip()
+        return v
 
 class ListParams(BaseModel):
     category: str = 'any'
