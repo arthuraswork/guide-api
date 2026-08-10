@@ -4,7 +4,7 @@ from src.models.pydantic_models import PlaceParams, FilterParams, VectorParams, 
 from typing import Literal
 from sqlalchemy import (
     select, text, insert, and_, func, cast,
-    delete
+    delete, desc
     )
 
 from pgvector.sqlalchemy import Vector
@@ -54,8 +54,11 @@ async def params_selecting(filter: FilterParams):
                     Places.category == filter.category
                     )
             )
+        orderby = Places.price if filter.orderby == 'price' else Places.rate
         result = await session.execute(
-            query.offset(filter.offset).limit(filter.limit)
+            query.offset(filter.offset).limit(filter.limit).order_by(
+                desc(orderby) if filter.sort == 'desc' else orderby
+                )
         )
         return result.mappings().all()
 
@@ -109,7 +112,6 @@ async def list_places(filter: ListParams):
 
 async def delete_place(field: str, value: str):
     async with Session() as session:
-        
         query = delete(Places).where(getattr(Places, field) == value)
         await session.execute(query)
         await session.commit()

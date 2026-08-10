@@ -308,6 +308,11 @@ uv sync
 uv add fastapi uvicorn sqlalchemy asyncpg pgvector sentence-transformers python-dotenv
 ```
 
+```
+CREATE MODULE ...
+
+```
+
 ### 4. Create `.env` file with required variables
 ```bash
 cp .env.example .env

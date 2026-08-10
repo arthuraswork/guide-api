@@ -3,7 +3,6 @@ from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects.postgresql import JSONB
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import Column, Integer, String, REAL, ForeignKey, UUID
-from uuid import uuid4
 from dotenv import load_dotenv
 from src.utils.consts import VECTOR_LEN, AUTHKEY
 import os

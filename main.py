@@ -13,7 +13,7 @@ from src.api.handlers import router
 from src.storage.init import init_db
 from src.utils.consts import UNSAFE
 from src.exceptions.guide_exceptions import TokensNotFound
-
+import uvicorn
 
 try:
     tokens = set(getenv('TOKENS').split(','))
