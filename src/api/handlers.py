@@ -42,7 +42,9 @@ async def stat_func():
 
 @router.post('/add/')
 async def adding_func(params: PlaceParams):
+    print(123)
     await insert_params(params)
+    print(321)
     return JSONResponse({'message':f'{params.title} inserted'})
 
 
@@ -55,3 +57,7 @@ async def list_func(params: ListParams = Depends(ListParams)):
 async def del_func(field: Literal['uid','title'], value: str):
     await delete_place(field, value)
     return JSONResponse({'message':f'{value} deleted'})
+
+@router.get('/nearst')
+async def nearst_func():
+    ...

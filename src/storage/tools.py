@@ -1,7 +1,6 @@
 from src.storage.alchemy import Places, Vectors, Session
 from src.vectors.text2vec import calc_vec
 from src.models.pydantic_models import PlaceParams, FilterParams, VectorParams, ListParams
-from typing import Literal
 from sqlalchemy import (
     select, text, insert, and_, func, cast,
     delete, desc
@@ -71,7 +70,7 @@ async def vec_search(filter: VectorParams):
                 Places, func.cosine_distance(Vectors.vector, vec)
                            ) \
                             .join(Vectors, Vectors.uid == Places.uid) \
-                            .order_by(func.cosine_distance(Vectors.vector, vec)) \
+                            .order_by(desc(func.cosine_distance(Vectors.vector, vec))) \
                             .offset(filter.offset) \
                             .limit(filter.limit) \
 
@@ -80,7 +79,7 @@ async def vec_search(filter: VectorParams):
                 Places, func.cosine_distance(Vectors.vector, vec)
                            ) \
                             .join(Vectors, Vectors.uid == Places.uid) \
-                            .order_by(func.cosine_distance(Vectors.vector, vec)) \
+                            .order_by(desc(func.cosine_distance(Vectors.vector, vec))) \
                             .where(Places.category == filter.category) \
                             .offset(filter.offset) \
                             .limit(filter.limit)
@@ -115,3 +114,4 @@ async def delete_place(field: str, value: str):
         query = delete(Places).where(getattr(Places, field) == value)
         await session.execute(query)
         await session.commit()
+
