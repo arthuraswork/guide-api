@@ -38,3 +38,8 @@ async def check_token(request: Request, call_next):
             content={'Invalid X-CSRF token, put correct one on headers'},
             status_code=403)
     return await call_next(request)
+
+if __name__ == '__main__':
+    uvicorn.run(app=app,
+        host=getenv('HOST'), port=int(getenv('PORT'))
+    )
