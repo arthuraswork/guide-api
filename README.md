@@ -30,7 +30,7 @@ A FastAPI-based REST API service for managing and searching tourist places with 
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
+git clone 
 cd guide-api
 ```
 
