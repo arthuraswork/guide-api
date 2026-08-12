@@ -8,7 +8,7 @@ from src.storage.tools import (
     insert_params, params_selecting,
     vec_search, ping, select_info,
     stats_select, list_places, delete_place,
-    select_nearst
+    select_nearest
     )
 router = APIRouter()
 
@@ -43,9 +43,7 @@ async def stat_func():
 
 @router.post('/add/')
 async def adding_func(params: PlaceParams):
-    print(123)
     await insert_params(params)
-    print(321)
     return JSONResponse({'message':f'{params.title} inserted'})
 
 
@@ -59,7 +57,7 @@ async def del_func(field: Literal['uid','title'], value: str):
     await delete_place(field, value)
     return JSONResponse({'message':f'{value} deleted'})
 
-@router.get('/nearst')
-async def nearst_func(geoparams: GeoParams = Depends(GeoParams)):
-    rows = await select_nearst(geoparams)
+@router.get('/nearest')
+async def nearуst_func(geoparams: GeoParams = Depends(GeoParams)):
+    rows = await select_nearest(geoparams)
     return rows

@@ -116,7 +116,7 @@ async def delete_place(field: str, value: str):
         await session.execute(query)
         await session.commit()
 
-async def select_nearst(filter: GeoParams):
+async def select_nearest(filter: GeoParams):
     async with Session() as session:
         target_point = func.ST_SetSRID(func.ST_MakePoint(filter.lon, filter.lat),4326).cast(Geography)
 
