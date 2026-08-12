@@ -47,3 +47,9 @@ class ListParams(BaseModel):
 class DeleteParams(BaseModel):
     field: Literal['uid','title']
     value: str
+
+class GeoParams(BaseModel):
+    lat: float
+    lon: float
+    offset: int = 0
+    limit: int = 5

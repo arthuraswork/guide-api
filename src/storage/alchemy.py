@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sess
 from sqlalchemy.orm import declarative_base
 from sqlalchemy.dialects.postgresql import JSONB
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Column, Integer, String, REAL, ForeignKey, UUID
+from sqlalchemy import Column, Integer, String, REAL, ForeignKey, UUID, DOUBLE_PRECISION
 from dotenv import load_dotenv
 from src.utils.consts import VECTOR_LEN, AUTHKEY
 import os
@@ -24,8 +24,8 @@ class Places(Base):
     category = Column(String, nullable=False, index=True)
     rate = Column(Integer, nullable=True)
     price = Column(Integer, default=0)
-    lat = Column(REAL, nullable=True)
-    lon = Column(REAL, nullable=True)
+    lat = Column(DOUBLE_PRECISION, nullable=True)
+    lon = Column(DOUBLE_PRECISION, nullable=True)
     details = Column(JSONB, nullable=True)
 
 class Vectors(Base):

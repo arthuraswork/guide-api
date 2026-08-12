@@ -1,263 +1,175 @@
-# API Documentation
+# Guide API
 
-## Overview
-This is a FastAPI-based REST API for managing places with semantic search capabilities. It uses PostgreSQL with pgvector for vector similarity search.
+A FastAPI-based REST API service for managing and searching tourist places with vector similarity and geospatial queries.
 
-## Base URL
-```
-http://your-server-address/
-```
+## Features
 
-## Authentication
-- **Unsafe methods** (POST, PUT, DELETE, PATCH) require an `X-CSRF-Token` header
-- Token must match one of the tokens defined in your `.env` file (`TOKENS="token1,token2"`)
-- **Safe methods** (GET, HEAD, OPTIONS) do not require authentication
+- **CRUD Operations**: Create, read, update, and delete place entries
+- **Vector Search**: Semantic similarity search using sentence transformers (multilingual MiniLM)
+- **Geospatial Queries**: Find nearest places using PostGIS
+- **Filtering & Sorting**: Filter by category, price range, rating, and sort by price or rating
+- **Statistics**: Get aggregated statistics per category
+- **CSRF Protection**: Token-based authentication for unsafe methods
 
-## Endpoints
+## Technology Stack
 
-### 1. Ping
-**GET** `/ping`
+- **Framework**: FastAPI
+- **Database**: PostgreSQL with pgvector and PostGIS extensions
+- **ORM**: SQLAlchemy (async)
+- **Vector Embeddings**: Sentence Transformers (paraphrase-multilingual-MiniLM-L12-v2)
+- **Testing**: Pytest
+- **Server**: Uvicorn
 
-Simple health check endpoint.
+## Prerequisites
 
-#### Response
-- **Success (200)**: `pong`
-- **Failure (400)**: Database connection failed
+- Python 3.14+
+- PostgreSQL with pgvector and PostGIS extensions
+- Virtual environment (recommended)
 
-#### Example
+## Installation
+
+1. Clone the repository:
 ```bash
-curl http://localhost:8000/ping
+git clone <repository-url>
+cd guide-api
 ```
 
----
-
-### 2. Filter Places
-**GET** `/filter`
-
-Filter places by various criteria with pagination and sorting.
-
-#### Query Parameters
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `category` | string | `'any'` | Filter by category |
-| `limit` | integer | `100` | Number of results per page |
-| `offset` | integer | `0` | Number of results to skip (for pagination) |
-| `price_ge` | integer | `0` | Minimum price (greater than or equal) |
-| `price_le` | integer | `1000` | Maximum price (less than or equal) |
-| `rate_ge` | integer | `0` | Minimum rating (greater than or equal) |
-| `rate_le` | integer | `5` | Maximum rating (less than or equal) |
-| `orderby` | string | `'price'` | Field to sort by (`price` or `rate`) |
-| `sort` | string | `'asc'` | Sort order (`asc` or `desc`) |
-
-#### Example
+2. Create and activate a virtual environment:
 ```bash
-curl "http://localhost:8000/filter?category=restaurant&price_ge=10&price_le=50&limit=10&orderby=rate&sort=desc"
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-#### Response
-```json
-[
-  {
-    "uid": "123e4567-e89b-12d3-a456-426614174000",
-    "title": "Cafe Milano",
-    "description": "Italian restaurant with authentic cuisine",
-    "category": "restaurant",
-    "rate": 4,
-    "price": 25,
-    "lat": 48.8566,
-    "lon": 2.3522,
-    "details": {"cuisine": "italian", "vegan": false}
-  }
-]
-```
-
----
-
-### 3. Get Place Info
-**GET** `/info`
-
-Retrieve detailed information about a specific place by its title.
-
-#### Query Parameters
-| Parameter | Type | Required | Description |
-|-----------|------|----------|-------------|
-| `title` | string | Yes | Exact title of the place |
-
-#### Example
+3. Install dependencies:
 ```bash
-curl "http://localhost:8000/info?title=Cafe%20Milano"
+pip install -e .
 ```
 
-#### Response
-```json
-{
-  "uid": "123e4567-e89b-12d3-a456-426614174000",
-  "title": "Cafe Milano",
-  "description": "Italian restaurant with authentic cuisine",
-  "category": "restaurant",
-  "rate": 4,
-  "price": 25,
-  "lat": 48.8566,
-  "lon": 2.3522,
-  "details": {"cuisine": "italian", "vegan": false}
-}
-```
-
-**Note:** Returns `null` if place not found.
-
----
-
-### 4. Semantic Search
-**GET** `/semantic`
-
-Search for places using semantic similarity (vector-based search).
-
-#### Query Parameters
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `prompt` | string | **Required** | Search query text |
-| `category` | string | `'any'` | Filter by category |
-| `limit` | integer | `5` | Number of results per page |
-| `offset` | integer | `0` | Number of results to skip |
-| `orderby` | string | `'price'` | Field to sort by (`price` or `rate`) |
-| `sort` | string | `'asc'` | Sort order (`asc` or `desc`) |
-
-#### Example
+4. Set up environment variables:
 ```bash
-curl "http://localhost:8000/semantic?prompt=cozy%20cafe%20with%20good%20coffee&limit=10"
+cp .env.example .env
 ```
 
-#### Response
-```json
-[
-  {
-    "Places": {
-      "uid": "123e4567-e89b-12d3-a456-426614174000",
-      "title": "Coffee House",
-      "description": "Cozy place with artisan coffee",
-      "category": "cafe",
-      "rate": 5,
-      "price": 15,
-      "lat": 40.7128,
-      "lon": -74.0060,
-      "details": {"roast": "light", "organic": true}
-    },
-    "cosine_distance": 0.123456
-  }
-]
-```
+### Environment Variables
 
----
-
-### 5. Statistics
-**GET** `/stat`
-
-Get aggregate statistics grouped by category.
-
-#### Example
-```bash
-curl http://localhost:8000/stat
-```
-
-#### Response
-```json
-[
-  {
-    "category": "restaurant",
-    "count": 25,
-    "avg_price": 34.5,
-    "min_price": 10,
-    "max_price": 100,
-    "avg_rate": 4.2
-  },
-  {
-    "category": "cafe",
-    "count": 15,
-    "avg_price": 12.8,
-    "min_price": 5,
-    "max_price": 25,
-    "avg_rate": 4.5
-  }
-]
-```
-
----
-
-### 6. Add Place
-**POST** `/add/`
-
-Add a new place to the database. **Requires authentication.**
-
-#### Request Headers
-```
-X-CSRF-Token: your-token-here
-Content-Type: application/json
-```
-
-#### Request Body
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `title` | string | Yes | Name of the place |
-| `description` | string | Yes | Detailed description (used for vector embedding) |
-| `category` | string | Yes | Category of the place |
-| `rate` | integer | Yes | Rating (0-5) |
-| `price` | integer | Yes | Price in local currency |
-| `lat` | float | Yes | Latitude coordinate |
-| `lon` | float | Yes | Longitude coordinate |
-| `details` | object | Yes | Additional metadata as JSON |
-| `uid` | UUID | Optional | Auto-generated if not provided |
-
-#### Example
-```bash
-curl -X POST http://localhost:8000/add/ \
-  -H "X-CSRF-Token: your-token-here" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "Sushi Palace",
-    "description": "Authentic Japanese sushi restaurant with fresh ingredients",
-    "category": "restaurant",
-    "rate": 5,
-    "price": 45,
-    "lat": 35.6895,
-    "lon": 139.6917,
-    "details": {
-      "cuisine": "japanese",
-      "seating": 50,
-      "delivery": true
-    }
-  }'
-```
-
-#### Response
-```json
-{
-  "message": "Sushi Palace inserted"
-}
-```
-
-## Error Responses
-
-### 403 - Invalid Token
-```json
-{
-  "content": "Invalid X-CSRF token, put correct one on headers",
-  "status_code": 403
-}
-```
-
-### 400 - Database Error
-```
-pong
-```
-
-### 500 - Internal Server Error
-Returns standard FastAPI error responses.
-
-## Environment Variables
-Create a `.env` file with:
 ```env
-AUTHKEY=postgresql+asyncpg://user:password@localhost:your-db-name
-TOKENS=token1,token2
+HOST=localhost
+PORT=8000
+TOKENS=your_token_here,another_token_here
+AUTH=postgresql+asyncpg://user:password@localhost:5432/database_name
+```
+
+- `HOST`: Server host (default: localhost)
+- `PORT`: Server port (default: 8000)
+- `TOKENS`: Comma-separated list of valid CSRF tokens
+- `AUTH`: PostgreSQL async connection string
+- `HFOFFLINE`: Set to "True" for offline mode (optional)
+
+## Database Setup
+
+The API automatically initializes the database with required extensions and tables on startup:
+
+- Creates `vector` extension (pgvector)
+- Creates `postgis` extension (PostGIS)
+- Creates `places` and `vectors` tables
+
+## Running the Application
+
+```bash
+python main.py
+```
+
+Or with uvicorn directly:
+```bash
+uvicorn main:app --host localhost --port 8000
+```
+
+## API Endpoints
+
+### Authentication
+
+All unsafe methods (POST, DELETE, PUT, PATCH) require an `X-CSRF-Token` header with a valid token from the `TOKENS` environment variable.
+
+### Endpoints
+
+#### Places Management
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/add/` | Add a new place |
+| DELETE | `/delete/` | Delete a place by `uid` or `title` |
+| GET | `/info` | Get place details by title |
+
+#### Search & Filtering
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/filter` | Filter places by category, price, rating with sorting |
+| GET | `/semantic` | Semantic search using vector similarity |
+| GET | `/nearst` | Find nearest places by geolocation |
+
+#### List & Statistics
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/list` | List places with pagination and category filter |
+| GET | `/stat` | Get aggregated statistics per category |
+
+#### Health Check
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/ping` | Health check endpoint |
+
+## Request Examples
+
+### Add a Place
+```json
+POST /add/
+Headers: X-CSRF-Token: your_token
+Body:
+{
+    "title": "Eiffel Tower",
+    "description": "Iconic iron lattice tower in Paris",
+    "category": "landmark",
+    "rate": 5,
+    "price": 25,
+    "lat": 48.8584,
+    "lon": 2.2945,
+    "details": {"built": 1889, "height": 330}
+}
+```
+
+### Filter Places
+```json
+GET /filter?category=landmark&limit=5&price_ge=10&price_le=100&orderby=rate&sort=desc
+```
+
+### Semantic Search
+```json
+GET /semantic?prompt=romantic places in paris&limit=5&category=landmark
+```
+
+### Find Nearest Places
+```json
+GET /nearst?lat=48.8584&lon=2.2945&limit=10
+```
+
+## Testing
+
+Run the test suite:
+```bash
+pytest tests/
+```
+
+The test suite includes:
+- **Inserting Test**: Loads data from `example.jsonl`
+- **Selecting Test**: Tests all GET endpoints
+- **Deleting Test**: Cleans up test data
+
+**Note**: The test order is configured using pytest-order. Run all tests in sequence:
+```bash
+pytest -v
 ```
 
 ## Database Schema
@@ -267,143 +179,44 @@ TOKENS=token1,token2
 |--------|------|-------------|
 | uid | UUID | Primary key |
 | title | String | Place name |
-| description | String | Full description |
+| description | String | Place description |
 | category | String | Category (indexed) |
 | rate | Integer | Rating 0-5 |
-| price | Integer | Price |
-| lat | REAL | Latitude |
-| lon | REAL | Longitude |
-| details | JSONB | Additional metadata |
+| price | Integer | Price value |
+| lat | Double | Latitude |
+| lon | Double | Longitude |
+| details | JSONB | Additional details |
 
 ### Vectors Table
 | Column | Type | Description |
 |--------|------|-------------|
-| uid | UUID | Foreign key to Places |
-| vector | Vector | Embedding vector |
+| uid | UUID | Foreign key to places |
+| vector | Vector | Embedding vector (384 dimensions) |
 
-## Setup Instructions
-
-### 1. Install `uv` (if not already installed)
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-# or
-pip install uv
-```
-
-### 2. Initialize project with `uv`
-```bash
-# Create new project
-uv init
-
-# Or clone existing project and sync dependencies
-uv sync
-```
-
-### 3. Install dependencies
-```bash
-# Install all dependencies from pyproject.toml
-uv sync
-
-# Or install specific packages
-uv add fastapi uvicorn sqlalchemy asyncpg pgvector sentence-transformers python-dotenv
-```
+## Project Structure
 
 ```
-CREATE MODULE ...
-
+guide-api/
+├── src/
+│   ├── api/
+│   │   └── handlers.py          # API route handlers
+│   ├── models/
+│   │   └── pydantic_models.py   # Pydantic request/response models
+│   ├── storage/
+│   │   ├── alchemy.py           # Database configuration
+│   │   ├── init.py              # Database initialization
+│   │   └── tools.py             # Database operations
+│   ├── utils/
+│   │   └── consts.py            # Constants
+│   └── vectors/
+│       └── text2vec.py          # Vector embedding generation
+├── tests/
+│   ├── deleting_test.py
+│   ├── inserting_test.py
+│   ├── main_test.py
+│   └── selecting_test.py
+├── .env                         # Environment variables
+├── main.py                      # Application entry point
+├── pyproject.toml               # Project dependencies
+└── README.md                    # This file
 ```
-
-### 4. Create `.env` file with required variables
-```bash
-cp .env.example .env
-# Edit .env with your database credentials
-```
-
-### 5. Initialize database
-```bash
-# Database will be automatically created on first startup
-uv run uvicorn src.main:app --reload
-```
-
-### 6. Run the server
-
-**Development mode with auto-reload:**
-```bash
-uv run uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-**Production mode:**
-```bash
-uv run uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 4
-```
-
-### 7. Access API documentation
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-
-
-## Development Commands
-
-| Command | Description |
-|---------|-------------|
-| `uv sync` | Install all dependencies |
-| `uv add <package>` | Add a new dependency |
-| `uv remove <package>` | Remove a dependency |
-| `uv run <script>` | Run a script in the virtual environment |
-| `uv pip list` | List installed packages |
-| `uv tree` | Show dependency tree |
-| `uv lock` | Lock dependencies |
-| `uv venv` | Create a virtual environment |
-
-## Testing with `uv`
-
-```bash
-# Install dev dependencies
-uv sync --dev
-
-# Run tests
-uv run pytest tests/
-
-# Run a single test
-uv run pytest tests/test_api.py -v
-```
-
-## Troubleshooting
-
-### Common issues:
-
-**1. Database connection error:**
-```bash
-# Check if PostgreSQL is running
-pg_isready
-
-# Verify credentials in .env
-AUTHKEY=postgresql+asyncpg://user:password@localhost:5432/dbname
-```
-
-**2. Model download issues:**
-```bash
-# The model will be downloaded on first run
-# For offline usage, set:
-export HF_HUB_OFFLINE=1
-```
-
-**3. Dependency conflicts:**
-```bash
-# Update lock file
-uv lock --upgrade
-
-# Re-sync
-uv sync --reinstall
-```
-
-
-## License
-MIT
-
-## Contributing
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run tests: `uv run pytest`
-5. Submit a pull request

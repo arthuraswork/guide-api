@@ -1,10 +1,11 @@
 from src.storage.alchemy import Places, Vectors, Session
 from src.vectors.text2vec import calc_vec
-from src.models.pydantic_models import PlaceParams, FilterParams, VectorParams, ListParams
+from src.models.pydantic_models import PlaceParams, FilterParams, VectorParams, ListParams, GeoParams
 from sqlalchemy import (
     select, text, insert, and_, func, cast,
     delete, desc
     )
+from geoalchemy2 import Geography
 
 from pgvector.sqlalchemy import Vector
 
@@ -70,7 +71,7 @@ async def vec_search(filter: VectorParams):
                 Places, func.cosine_distance(Vectors.vector, vec)
                            ) \
                             .join(Vectors, Vectors.uid == Places.uid) \
-                            .order_by(desc(func.cosine_distance(Vectors.vector, vec))) \
+                            .order_by(func.cosine_distance(Vectors.vector, vec)) \
                             .offset(filter.offset) \
                             .limit(filter.limit) \
 
@@ -115,3 +116,22 @@ async def delete_place(field: str, value: str):
         await session.execute(query)
         await session.commit()
 
+async def select_nearst(filter: GeoParams):
+    async with Session() as session:
+        target_point = func.ST_SetSRID(func.ST_MakePoint(filter.lon, filter.lat),4326).cast(Geography)
+
+        place_point = func.ST_SetSRID(
+            func.ST_MakePoint(Places.lon, Places.lat),
+            4326
+        ).cast(Geography)
+        
+
+        query = select(Places) \
+            .order_by(
+                func.ST_Distance(place_point, target_point)
+            ) \
+            .offset(filter.offset) \
+            .limit(filter.limit)
+        
+        result = await session.execute(query)
+        return result.mappings().all()

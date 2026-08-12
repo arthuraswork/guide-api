@@ -2,12 +2,13 @@ from fastapi import APIRouter, Depends, Query, HTTPException
 from fastapi.responses import Response, JSONResponse
 from typing import Literal
 from src.models.pydantic_models import (
-    FilterParams, VectorParams, PlaceParams, ListParams, DeleteParams
+    FilterParams, VectorParams, PlaceParams, ListParams, GeoParams
     )
 from src.storage.tools import (
     insert_params, params_selecting,
     vec_search, ping, select_info,
-    stats_select, list_places, delete_place
+    stats_select, list_places, delete_place,
+    select_nearst
     )
 router = APIRouter()
 
@@ -59,5 +60,6 @@ async def del_func(field: Literal['uid','title'], value: str):
     return JSONResponse({'message':f'{value} deleted'})
 
 @router.get('/nearst')
-async def nearst_func():
-    ...
+async def nearst_func(geoparams: GeoParams = Depends(GeoParams)):
+    rows = await select_nearst(geoparams)
+    return rows
