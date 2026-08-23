@@ -36,18 +36,7 @@ cd guide-api
 
 2. Create and activate a virtual environment:
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. Install dependencies:
-```bash
-pip install -e .
-```
-
-4. Set up environment variables:
-```bash
-cp .env.example .env
+uv sync
 ```
 
 ### Environment Variables
@@ -76,12 +65,7 @@ The API automatically initializes the database with required extensions and tabl
 ## Running the Application
 
 ```bash
-python main.py
-```
-
-Or with uvicorn directly:
-```bash
-uvicorn main:app --host localhost --port 8000
+uv run python main.py
 ```
 
 ## API Endpoints
